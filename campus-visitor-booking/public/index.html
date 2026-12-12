@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HAL IISc Challakere Campus — Visitor Booking &amp; School Free-Entry System</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-logos" aria-label="HAL and IISc Official Logos">
+                    <img src="/assets/hal-logo.png" alt="Hindustan Aeronautics Limited (HAL) Logo" class="logo-hal">
+                    <span class="logo-sep" aria-hidden="true"></span>
+                    <img src="/assets/iisc-crest.jpg" alt="Indian Institute of Science (IISc) Crest" class="logo-iisc">
+                </div>
+                <div>
+                    <h1 class="brand-title" id="campus-title">HAL IISc Challakere Campus</h1>
+                    <p class="brand-sub">Kudapura, Chitradurga · Visitor &amp; School Outreach Portal</p>
+                </div>
+            </div>
+            <nav class="nav-tabs" aria-label="Main navigation">
+                <button class="nav-btn active" data-view="home">Home</button>
+                <button class="nav-btn" data-view="book">Book Visit</button>
+                <button class="nav-btn" data-view="lookup">My Booking &amp; QR</button>
+                <button class="nav-btn" data-view="gate">Gate Check-In</button>
+                <button class="nav-btn" data-view="admin">Admin Portal</button>
+            </nav>
+            <div class="auth-pill" id="auth-pill">
+                <span id="auth-status-text">Guest Visitor</span>
+                <button class="btn btn-secondary btn-sm hidden" id="btn-logout">Sign Out</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- ===================== VIEW 0: HERO & LANDING PAGE ===================== -->
+        <section id="view-home" class="view-section active">
+            <div class="hero-banner">
+                <img src="/assets/iisc-challakere-gate.jpg" alt="IISc Challakere Campus Main Gate" class="hero-bg">
+                <div class="hero-scrim" aria-hidden="true"></div>
+                <div class="hero-inner">
+                    <div class="hero-content">
+                        <div class="hero-badge">HAL–IISc Skill Development Centre · Talent Development Centre · 1,500 Acres</div>
+                        <h2 class="hero-title">HAL IISc Challakere Campus — Science, Aerospace &amp; School Outreach</h2>
+                        <p class="hero-lead">
+                            Welcome to the Indian Institute of Science (IISc) Challakere Campus in Kudapura, Chitradurga — home to the HAL-IISc Skill Development Centre, Talent Development Centre, and Sustainable Technology laboratories. Plan your campus visit or register a School Group Visit with <strong>₹0 FREE entry</strong> for verified school students.
+                        </p>
+                        <div class="hero-actions">
+                            <button type="button" class="btn-hero-primary" id="hero-btn-book-group">Register School Group Visit (FREE)</button>
+                            <button type="button" class="btn-hero-secondary" id="hero-btn-book-general">Book Visitor Pass</button>
+                            <button type="button" class="btn-hero-secondary" id="hero-btn-lookup">View My Booking &amp; QR</button>
+                        </div>
+                        <button type="button" class="hero-scroll-link" id="hero-btn-scroll-details">Explore Campus Centres, Gallery &amp; Visitor Rules ↓</button>
+                    </div>
+
+                    <!-- Interactive Live Fee & Capacity Estimator -->
+                    <div class="hero-widget" aria-label="Interactive Campus Visit Estimator">
+                        <div class="hero-widget-head">
+                            <h3>Instant Fee &amp; Capacity Check</h3>
+                            <span class="badge badge-verified">Live</span>
+                        </div>
+                        <div class="hero-preset-row">
+                            <button type="button" class="hero-preset-btn active" data-offset="0">Today</button>
+                            <button type="button" class="hero-preset-btn" data-offset="1">Tomorrow</button>
+                            <button type="button" class="hero-preset-btn" data-offset="2">Day +2</button>
+                        </div>
+                        <div class="form-grid" style="gap: 0.65rem;">
+                            <div class="field full">
+                                <label for="hq-date">Visit Date</label>
+                                <input type="date" id="hq-date">
+                            </div>
+                            <div class="field">
+                                <label for="hq-general">General Visitors</label>
+                                <input type="number" id="hq-general" min="0" value="5">
+                            </div>
+                            <div class="field">
+                                <label for="hq-school">School Students</label>
+                                <input type="number" id="hq-school" min="0" value="10">
+                            </div>
+                        </div>
+                        <div class="hero-widget-result">
+                            <div class="hero-widget-row">
+                                <span>Physical Spaces Remaining</span>
+                                <strong id="hq-cap-rem">— / 300</strong>
+                            </div>
+                            <div class="hero-widget-row">
+                                <span>General Free Slots Left</span>
+                                <strong id="hq-quota-rem">— / 100</strong>
+                            </div>
+                            <div class="hero-widget-row">
+                                <span>School Students (Valid ID)</span>
+                                <strong style="color: var(--success);" id="hq-school-cost">FREE (₹0)</strong>
+                            </div>
+                            <div id="hq-cap-warn" class="alert alert-danger hidden" style="margin: 0.45rem 0 0; padding: 0.45rem 0.6rem; font-size: 0.8rem;"></div>
+                            <div class="hero-widget-total">
+                                <span>Estimated Total</span>
+                                <span id="hq-total">₹0</span>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-primary" id="hq-proceed-btn" style="width: 100%;">
+                            Proceed to Book with These Counts →
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="home-details-anchor"></div>
+
+            <div class="hero-stats-bar">
+                <div class="hero-stat-card">
+                    <div class="hero-stat-label">Today's Campus Capacity</div>
+                    <div class="hero-stat-value" id="hero-stat-cap">— / 300</div>
+                    <div class="hero-stat-sub" id="hero-stat-cap-sub">Physical spaces remaining today</div>
+                </div>
+                <div class="hero-stat-card">
+                    <div class="hero-stat-label">General Free Quota</div>
+                    <div class="hero-stat-value" id="hero-stat-quota">— / 100</div>
+                    <div class="hero-stat-sub" id="hero-stat-quota-sub">First 100 general visitors FREE, then ₹10</div>
+                </div>
+                <div class="hero-stat-card">
+                    <div class="hero-stat-label">School Student Entry</div>
+                    <div class="hero-stat-value" id="hero-stat-school">₹0 FREE</div>
+                    <div class="hero-stat-sub">Separate from general quota (Valid School ID)</div>
+                </div>
+                <div class="hero-stat-card">
+                    <div class="hero-stat-label">Campus Footprint</div>
+                    <div class="hero-stat-value">1,500 Acres</div>
+                    <div class="hero-stat-sub">Kudapura, Challakere, Chitradurga</div>
+                </div>
+            </div>
+
+            <div class="section-heading">
+                <div>
+                    <h2>Explore Key Campus Centres</h2>
+                    <p>Click a centre below to inspect facilities, training focus, and outreach guidelines.</p>
+                </div>
+            </div>
+
+            <div class="centre-explorer">
+                <div class="centre-tabs" role="tablist">
+                    <button type="button" class="centre-tab-btn active" data-centre="sdc">HAL-IISc Skill Development Centre</button>
+                    <button type="button" class="centre-tab-btn" data-centre="tdc">Talent Development Centre (TDC)</button>
+                    <button type="button" class="centre-tab-btn" data-centre="cbelt">Sustainable Tech &amp; C-BELT</button>
+                    <button type="button" class="centre-tab-btn" data-centre="school">School Free-Entry Outreach</button>
+                </div>
+                <div id="centre-detail-body" class="centre-panel"></div>
+            </div>
+
+            <div class="section-heading">
+                <div>
+                    <h2>Inside the Challakere Campus</h2>
+                    <p>Click any photograph to open an interactive full-view campus tour gallery.</p>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" id="hero-btn-book-cta">Schedule a Visit →</button>
+            </div>
+
+            <div class="gallery-grid">
+                <article class="gallery-card" data-gallery-idx="0">
+                    <div class="gallery-img-wrap">
+                        <img src="/assets/iisc-challakere-gate.jpg" alt="IISc Challakere Campus Main Gate" class="gallery-img">
+                    </div>
+                    <div class="gallery-body">
+                        <h3>IISc Challakere Main Campus Entrance</h3>
+                        <p>Gateway to the 1,500-acre science &amp; technology hub in Kudapura village, Challakere taluk, Chitradurga district.</p>
+                    </div>
+                </article>
+                <article class="gallery-card" data-gallery-idx="1">
+                    <div class="gallery-img-wrap">
+                        <img src="/assets/campus-research.jpg" alt="C-BELT Sustainable Architecture Building at IISc Challakere" class="gallery-img">
+                    </div>
+                    <div class="gallery-body">
+                        <h3>Sustainable Architecture &amp; C-BELT Facility</h3>
+                        <p>Vaulted compressed-earth brick and natural stone research structures demonstrating low-carbon engineering at Challakere.</p>
+                    </div>
+                </article>
+                <article class="gallery-card" data-gallery-idx="2">
+                    <div class="gallery-img-wrap">
+                        <img src="/assets/tdc-kalam.jpg" alt="Dr. A.P.J. Abdul Kalam at Talent Development Centre IISc Challakere" class="gallery-img">
+                    </div>
+                    <div class="gallery-body">
+                        <h3>Talent Development Centre (TDC) Heritage</h3>
+                        <p>Former President Dr. A.P.J. Abdul Kalam inspecting experimental science apparatus with educators at the Challakere TDC.</p>
+                    </div>
+                </article>
+                <article class="gallery-card" data-gallery-idx="3">
+                    <div class="gallery-img-wrap">
+                        <img src="/assets/challakere-entrance.jpg" alt="IISc Official Crest Stone Monument at Challakere" class="gallery-img">
+                    </div>
+                    <div class="gallery-body">
+                        <h3>IISc Institutional Seal &amp; Campus Plaza</h3>
+                        <p>Authorized visitors and school groups check in via Group QR passes at the Main Gate Security Desk.</p>
+                    </div>
+                </article>
+            </div>
+
+            <div class="section-heading">
+                <div>
+                    <h2>Visitor Rules, Pricing &amp; FAQ</h2>
+                    <p>Expand any topic below to review quota, school ID proof, physical capacity, and privacy policies.</p>
+                </div>
+            </div>
+
+            <div class="faq-list">
+                <div class="faq-item">
+                    <button type="button" class="faq-q" aria-expanded="true">
+                        <span>How does the School Student ₹0 Free-Entry Rule work with the 100-person General Quota?</span>
+                        <span>▾</span>
+                    </button>
+                    <div class="faq-a">
+                        The first 100 General Visitors per day enter FREE, and visitors 101+ pay ₹10/person. Verified school students always enter at <strong>₹0 FREE</strong>—even if all 100 daily general free slots are already exhausted.
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button type="button" class="faq-q" aria-expanded="false">
+                        <span>Which School ID documents are accepted (and what is NOT accepted)?</span>
+                        <span>▸</span>
+                    </button>
+                    <div class="faq-a hidden">
+                        Accepted proofs are a <strong>Current School Identity Card</strong>, <strong>School-Issued Student ID</strong>, or <strong>School Enrollment / Identity Document</strong> clearly showing the student and school. Government IDs such as <strong>Aadhaar, PAN, Passport, or Voter ID</strong> are strictly NOT accepted as proof of school student status.
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button type="button" class="faq-q" aria-expanded="false">
+                        <span>What happens if daily Physical Campus Capacity is nearly full?</span>
+                        <span>▸</span>
+                    </button>
+                    <div class="faq-a hidden">
+                        Physical campus capacity (default 300 visitors/day, configurable by Admin) is strictly enforced for safety across all visitors, including school students. If only 2 spaces remain and 10 students are requested, the system alerts <em>"Only 2 visitor spaces remain for this date"</em> unless special group capacity approval is enabled by the administrator.
+                    </div>
+                </div>
+                <div class="faq-item">
+                    <button type="button" class="faq-q" aria-expanded="false">
+                        <span>How are Group QR Codes &amp; Student ID Privacy handled?</span>
+                        <span>▸</span>
+                    </button>
+                    <div class="faq-a hidden">
+                        School coordinators receive one scannable Group QR pass (plus optional individual passes). Student ID numbers are masked in public views, restricted to authorized campus administrators, <strong>never embedded in QR codes</strong>, and auto-purged after the configured retention window.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Lightbox Modal -->
+            <div id="gallery-lightbox" class="lightbox-modal hidden" role="dialog" aria-modal="true" aria-label="Campus Photo Viewer">
+                <div class="lightbox-card">
+                    <img id="lb-img" src="" alt="" class="lightbox-img">
+                    <div class="lightbox-body">
+                        <div>
+                            <h3 id="lb-title" style="margin: 0 0 0.2rem; font-size: 1.05rem;"></h3>
+                            <p id="lb-desc" class="helper-text" style="margin: 0;"></p>
+                        </div>
+                        <div style="display: flex; gap: 0.45rem;">
+                            <button type="button" class="btn btn-secondary btn-sm" id="lb-prev">← Prev</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="lb-next">Next →</button>
+                            <button type="button" class="btn btn-primary btn-sm" id="lb-close">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== VIEW 1: BOOK VISIT ===================== -->
+        <section id="view-book" class="view-section">
+            <div id="booking-confirmation-panel" class="card hidden"></div>
+
+            <div class="grid-booking" id="booking-form-layout">
+                <div>
+                    <div class="card">
+                        <h2 class="card-title">1. Booking Type &amp; Visit Schedule</h2>
+                        <p class="card-desc">Choose an individual/mixed visitor booking or a dedicated School Group Visit.</p>
+
+                        <div class="mode-switch">
+                            <button type="button" class="mode-option active" id="mode-individual" data-mode="INDIVIDUAL">
+                                <strong>Visitor Booking</strong>
+                                <span>Individual, family, or mixed visitor categories</span>
+                            </button>
+                            <button type="button" class="mode-option" id="mode-school-group" data-mode="SCHOOL_GROUP">
+                                <strong>School Group Visit</strong>
+                                <span>Dedicated registration for school batches &amp; coordinators</span>
+                            </button>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="field">
+                                <label for="visit-date">Proposed Visit Date</label>
+                                <input type="date" id="visit-date" required>
+                            </div>
+                            <div class="field">
+                                <label for="time-slot">Preferred Time Slot</label>
+                                <select id="time-slot"></select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Individual / Mixed Category Selection -->
+                    <div class="card" id="card-individual-visitors">
+                        <h2 class="card-title">2. Select Visitor Category</h2>
+                        <p class="card-desc">Select primary visitor category and specify visitor counts. Verified school students always enter FREE, separate from the daily general free quota.</p>
+
+                        <div class="category-grid" id="category-cards">
+                            <div class="category-card active" data-cat="General Visitor">
+                                <div class="cat-name">1. General Visitor</div>
+                                <div class="cat-tag" id="tag-cat-general">1–100 FREE, then ₹10/person</div>
+                            </div>
+                            <div class="category-card" data-cat="School Student">
+                                <div class="cat-name">2. School Student</div>
+                                <div class="cat-tag" id="tag-cat-school">₹0 FREE with valid School ID</div>
+                            </div>
+                            <div class="category-card" data-cat="College/University Student">
+                                <div class="cat-name">3. College/University Student</div>
+                                <div class="cat-tag">Standard visitor quota applies</div>
+                            </div>
+                            <div class="category-card" data-cat="Other">
+                                <div class="cat-name">4. Other</div>
+                                <div class="cat-tag">Standard visitor quota applies</div>
+                            </div>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="field">
+                                <label for="count-general">General Visitors</label>
+                                <input type="number" id="count-general" min="0" value="1">
+                            </div>
+                            <div class="field">
+                                <label for="count-school">School Students (Valid School ID Required)</label>
+                                <input type="number" id="count-school" min="0" value="0">
+                            </div>
+                            <div class="field">
+                                <label for="count-college">College/University Students</label>
+                                <input type="number" id="count-college" min="0" value="0">
+                            </div>
+                            <div class="field">
+                                <label for="count-other">Other Visitors</label>
+                                <input type="number" id="count-other" min="0" value="0">
+                            </div>
+                        </div>
+
+                        <div class="divider"></div>
+                        <div class="form-grid-3">
+                            <div class="field">
+                                <label for="contact-name">Primary Contact Name</label>
+                                <input type="text" id="contact-name" placeholder="Full name">
+                            </div>
+                            <div class="field">
+                                <label for="contact-mobile">Mobile Number</label>
+                                <input type="tel" id="contact-mobile" placeholder="10-digit mobile">
+                            </div>
+                            <div class="field">
+                                <label for="contact-email">Email Address</label>
+                                <input type="email" id="contact-email" placeholder="name@example.com">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dedicated School Group Visit Card -->
+                    <div class="card hidden" id="card-school-group">
+                        <h2 class="card-title">2. School Group Visit — School Details</h2>
+                        <p class="card-desc">Register multiple school children under one group booking with a single Group QR code.</p>
+
+                        <div class="form-grid">
+                            <div class="field">
+                                <label for="sg-school-name">School Name</label>
+                                <input type="text" id="sg-school-name" placeholder="e.g., National Public School">
+                            </div>
+                            <div class="field">
+                                <label for="sg-school-contact">School Contact Number</label>
+                                <input type="tel" id="sg-school-contact" placeholder="Landline or office mobile">
+                            </div>
+                            <div class="field full">
+                                <label for="sg-school-address">School Address</label>
+                                <input type="text" id="sg-school-address" placeholder="Street, City, State">
+                            </div>
+                            <div class="field">
+                                <label for="sg-school-email">School Email</label>
+                                <input type="email" id="sg-school-email" placeholder="office@school.edu.in">
+                            </div>
+                            <div class="field">
+                                <label for="sg-purpose">Educational Purpose of Visit</label>
+                                <input type="text" id="sg-purpose" placeholder="e.g., Science Museum &amp; Heritage Study Tour">
+                            </div>
+                            <div class="field">
+                                <label for="sg-teacher-name">Teacher / Coordinator Name</label>
+                                <input type="text" id="sg-teacher-name" placeholder="Accompanying teacher full name">
+                            </div>
+                            <div class="field">
+                                <label for="sg-teacher-mobile">Teacher Mobile Number</label>
+                                <input type="tel" id="sg-teacher-mobile" placeholder="Coordinator mobile">
+                            </div>
+                            <div class="field">
+                                <label for="sg-num-students">Number of Students</label>
+                                <input type="number" id="sg-num-students" min="1" value="1">
+                            </div>
+                            <div class="field">
+                                <label for="sg-num-teachers">Number of Teachers / Adults</label>
+                                <input type="number" id="sg-num-teachers" min="0" value="1">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- School Student Verification & Roster -->
+                    <div class="card hidden" id="card-student-verification">
+                        <h2 class="card-title">
+                            <span>3. School Student Verification &amp; Student List</span>
+                            <span class="badge badge-pending" id="badge-id-policy">Valid School ID Required</span>
+                        </h2>
+                        <div class="alert alert-info">
+                            <strong>Accepted School ID Proof:</strong> Current school identity card, School-issued student ID, or School enrollment/identity document issued by the school.
+                            <br><strong>Important:</strong> Do <strong>NOT</strong> use Aadhaar or another government ID as proof that someone is currently a school student.
+                        </div>
+
+                        <div id="csv-upload-toolbar" class="hidden" style="margin-bottom: 1rem; display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;">
+                            <label class="btn btn-secondary btn-sm" style="cursor: pointer;">
+                                Upload CSV / Excel List (.csv, .xlsx)
+                                <input type="file" id="csv-student-upload" accept=".csv,.tsv,.txt,.xlsx" class="hidden">
+                            </label>
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-download-csv-template">Download CSV Template</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-add-student-row">+ Add Student Row</button>
+                            <span class="helper-text" id="csv-status-note">Add students individually or upload a structured CSV/Excel list.</span>
+                        </div>
+
+                        <div id="student-rows-container"></div>
+                    </div>
+
+                    <!-- School ID Privacy Notice -->
+                    <div class="card" id="card-privacy-notice">
+                        <div class="privacy-box">
+                            <h4>School ID &amp; Minor Data Privacy Notice</h4>
+                            <ul>
+                                <li><strong>Purpose:</strong> Student details and school-issued ID references are collected solely to verify current school-student eligibility for the ₹0 entry exemption and campus safety headcount.</li>
+                                <li><strong>Data Minimization &amp; QR Privacy:</strong> Student ID numbers are masked in public receipts and are <strong>never</strong> stored on or displayed in QR codes.</li>
+                                <li><strong>Access Control:</strong> Unmasked student verification records are restricted strictly to authorized campus administrators.</li>
+                                <li><strong>Retention &amp; Deletion:</strong> Student ID records and uploaded proofs are retained only for <span id="privacy-retention-days">30</span> days post-visit and then permanently purged. Coordinators/parents may request earlier deletion via the administrator.</li>
+                            </ul>
+                        </div>
+                        <div class="checkbox-row" style="margin-top: 0.85rem;">
+                            <input type="checkbox" id="privacy-consent" checked>
+                            <label for="privacy-consent" style="font-weight: 500;">I confirm that any school student details and school-issued ID proofs provided are accurate, authorized by the school/guardian for minors, and do not substitute Aadhaar/government IDs for school status.</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Sticky Live Summary -->
+                <aside class="sticky-summary">
+                    <div class="card">
+                        <h2 class="card-title">Live Capacity &amp; Price Summary</h2>
+                        <p class="card-desc">Real-time calculation for <strong id="summary-date-label">selected date</strong></p>
+
+                        <div class="meter-block">
+                            <div class="meter-header">
+                                <span>Physical Campus Capacity</span>
+                                <span id="meter-physical-text">0 / 300</span>
+                            </div>
+                            <div class="meter-track">
+                                <div class="meter-fill" id="meter-physical-fill" style="width: 0%;"></div>
+                            </div>
+                            <div class="helper-text" id="meter-physical-sub">300 visitor spaces remaining</div>
+                        </div>
+
+                        <div class="meter-block">
+                            <div class="meter-header">
+                                <span>Daily General Free Quota</span>
+                                <span id="meter-quota-text">0 / 100</span>
+                            </div>
+                            <div class="meter-track">
+                                <div class="meter-fill" id="meter-quota-fill" style="width: 0%;"></div>
+                            </div>
+                            <div class="helper-text" id="meter-quota-sub">100 free general slots remaining</div>
+                        </div>
+
+                        <div id="summary-capacity-alert" class="alert alert-danger hidden"></div>
+                        <div id="summary-special-cap-box" class="alert alert-warn hidden">
+                            <div class="checkbox-row">
+                                <input type="checkbox" id="chk-request-special-capacity">
+                                <label for="chk-request-special-capacity">Request administrator special capacity approval for this school group</label>
+                            </div>
+                        </div>
+
+                        <div class="summary-lines" id="price-summary-lines"></div>
+
+                        <div class="summary-total">
+                            <span>Total Payable</span>
+                            <span id="price-summary-total">₹0</span>
+                        </div>
+
+                        <p class="helper-text" id="summary-verification-note" style="margin-top: 0.6rem;"></p>
+
+                        <div id="submit-error-box" class="alert alert-danger hidden" style="margin-top: 0.75rem;"></div>
+
+                        <button type="button" class="btn btn-primary" id="btn-submit-booking" style="width: 100%; margin-top: 0.85rem; padding: 0.8rem;">
+                            Confirm Booking &amp; Generate QR
+                        </button>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ===================== VIEW 2: MY BOOKING & COORDINATOR PORTAL ===================== -->
+        <section id="view-lookup" class="view-section">
+            <div class="card">
+                <h2 class="card-title">My Booking, QR Passes &amp; Coordinator Correction Portal</h2>
+                <p class="card-desc">Look up your booking to view the Group QR Code, individual student QR passes, verification status, or correct rejected student ID information.</p>
+                <div class="form-grid-3" style="align-items: end;">
+                    <div class="field">
+                        <label for="lookup-booking-id">Booking ID</label>
+                        <input type="text" id="lookup-booking-id" placeholder="e.g., BK-2026-1003">
+                    </div>
+                    <div class="field">
+                        <label for="lookup-contact">Coordinator / Contact Mobile or Email</label>
+                        <input type="text" id="lookup-contact" placeholder="Registered mobile or email">
+                    </div>
+                    <div class="field">
+                        <button type="button" class="btn btn-primary" id="btn-lookup-booking">Find Booking</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="lookup-result-area"></div>
+        </section>
+
+        <!-- ===================== VIEW 3: GATE CHECK-IN (STAFF) ===================== -->
+        <section id="view-gate" class="view-section">
+            <div id="gate-login-card" class="card">
+                <h2 class="card-title">Staff Gate Entry — Authentication Required</h2>
+                <p class="card-desc">Sign in as authorized Entry Gate Staff or Administrator to scan Group QR codes and mark check-in/check-out.</p>
+                <div class="form-grid-3" style="align-items: end;">
+                    <div class="field">
+                        <label for="gate-user">Username</label>
+                        <input type="text" id="gate-user" placeholder="Staff or admin username" autocomplete="username">
+                    </div>
+                    <div class="field">
+                        <label for="gate-pass">Password</label>
+                        <input type="password" id="gate-pass" placeholder="Enter password" autocomplete="current-password">
+                    </div>
+                    <div class="field">
+                        <button type="button" class="btn btn-primary" id="btn-gate-login">Sign In to Gate Desk</button>
+                    </div>
+                </div>
+                <div id="gate-login-err" class="alert alert-danger hidden" style="margin-top: 0.6rem;"></div>
+            </div>
+
+            <div id="gate-scanner-card" class="card hidden">
+                <h2 class="card-title">Gate QR Scanner &amp; Group Check-In</h2>
+                <p class="card-desc">Scan or enter a Group QR Token, Individual QR Token, or Booking ID. Student ID numbers are strictly hidden at gate entry.</p>
+                <div class="form-grid-3" style="align-items: end;">
+                    <div class="field" style="grid-column: span 2;">
+                        <label for="gate-qr-input">QR Token or Booking ID</label>
+                        <input type="text" id="gate-qr-input" placeholder="Scan QR or enter Booking ID">
+                    </div>
+                    <div class="field">
+                        <button type="button" class="btn btn-primary" id="btn-gate-scan">Scan / Verify Pass</button>
+                    </div>
+                </div>
+                <div id="gate-scan-result" style="margin-top: 1.1rem;"></div>
+            </div>
+        </section>
+
+        <!-- ===================== VIEW 4: ADMIN PORTAL ===================== -->
+        <section id="view-admin" class="view-section">
+            <div id="admin-login-card" class="card">
+                <h2 class="card-title">Administrator Portal — Sign In</h2>
+                <p class="card-desc">Authorized administrator access is required to verify school student IDs, approve school groups, and configure capacity/pricing settings.</p>
+                <div class="form-grid-3" style="align-items: end;">
+                    <div class="field">
+                        <label for="admin-user">Admin Username</label>
+                        <input type="text" id="admin-user" placeholder="Admin username" autocomplete="username">
+                    </div>
+                    <div class="field">
+                        <label for="admin-pass">Password</label>
+                        <input type="password" id="admin-pass" placeholder="Admin password" autocomplete="current-password">
+                    </div>
+                    <div class="field">
+                        <button type="button" class="btn btn-primary" id="btn-admin-login">Sign In as Admin</button>
+                    </div>
+                </div>
+                <div id="admin-login-err" class="alert alert-danger hidden" style="margin-top: 0.6rem;"></div>
+            </div>
+
+            <div id="admin-dashboard" class="hidden">
+                <div class="subtabs">
+                    <button class="btn btn-primary btn-sm admin-tab-btn" data-atab="verifications">School Student Verification</button>
+                    <button class="btn btn-secondary btn-sm admin-tab-btn" data-atab="groups">School Group Approvals</button>
+                    <button class="btn btn-secondary btn-sm admin-tab-btn" data-atab="capacity">Capacity &amp; Bookings</button>
+                    <button class="btn btn-secondary btn-sm admin-tab-btn" data-atab="settings">Admin Settings</button>
+                    <button class="btn btn-secondary btn-sm admin-tab-btn" data-atab="privacy">Privacy &amp; Retention</button>
+                </div>
+
+                <div id="atab-verifications" class="admin-tab-panel">
+                    <div class="card">
+                        <h2 class="card-title">
+                            <span>School Student Verification</span>
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh-verifications">Refresh</button>
+                        </h2>
+                        <p class="card-desc">Review student eligibility. Only VERIFIED school students receive the ₹0 school-student exemption. Sensitive non-essential personal details are omitted.</p>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Booking ID</th>
+                                        <th>School Name</th>
+                                        <th>Student Name</th>
+                                        <th>Class</th>
+                                        <th>School ID / Reference</th>
+                                        <th>Visit Date</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-verifications-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="atab-groups" class="admin-tab-panel hidden">
+                    <div class="card">
+                        <h2 class="card-title">School Group Bookings &amp; Special Capacity Approvals</h2>
+                        <p class="card-desc">Approve or reject school group bookings, and grant configured extra capacity when enabled.</p>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Booking ID</th>
+                                        <th>School &amp; Coordinator</th>
+                                        <th>Visit Date &amp; Slot</th>
+                                        <th>Students / Adults</th>
+                                        <th>Approval Status</th>
+                                        <th>Gate Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-groups-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="atab-capacity" class="admin-tab-panel hidden">
+                    <div class="card">
+                        <h2 class="card-title">
+                            <span>Daily Physical Capacity vs Pricing Quota Monitor</span>
+                            <input type="date" id="admin-cap-date" style="width: auto;">
+                        </h2>
+                        <div class="kpi-grid" id="admin-kpi-grid"></div>
+                        <h3 style="font-size: 0.98rem; margin: 1rem 0 0.5rem;">All Bookings</h3>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Booking ID</th>
+                                        <th>Type / Category</th>
+                                        <th>Date &amp; Slot</th>
+                                        <th>Headcount</th>
+                                        <th>Total Fee</th>
+                                        <th>Approval</th>
+                                        <th>Check-In</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-bookings-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="atab-settings" class="admin-tab-panel hidden">
+                    <div class="card">
+                        <h2 class="card-title">Configurable Campus Rules &amp; Admin Settings</h2>
+                        <p class="card-desc">All quotas, pricing rates, capacities, verification rules, and school-group policies are dynamically configurable.</p>
+                        <form id="admin-settings-form" class="form-grid">
+                            <div class="field">
+                                <label for="set-campus-name">Campus Name</label>
+                                <input type="text" id="set-campus-name">
+                            </div>
+                            <div class="field">
+                                <label for="set-general-quota">General Free Quota per Day</label>
+                                <input type="number" id="set-general-quota" min="0">
+                            </div>
+                            <div class="field">
+                                <label for="set-general-price">General Visitor Price After Quota (₹/person)</label>
+                                <input type="number" id="set-general-price" min="0">
+                            </div>
+                            <div class="field">
+                                <label for="set-school-price">School Student Price (₹/person)</label>
+                                <input type="number" id="set-school-price" min="0">
+                            </div>
+                            <div class="field">
+                                <label for="set-max-capacity">Maximum Physical Daily Capacity</label>
+                                <input type="number" id="set-max-capacity" min="1">
+                            </div>
+                            <div class="field">
+                                <label for="set-max-group">Maximum School-Group Size (Students)</label>
+                                <input type="number" id="set-max-group" min="1">
+                            </div>
+                            <div class="field">
+                                <label for="set-school-id-req">School ID Required</label>
+                                <select id="set-school-id-req">
+                                    <option value="true">YES (Required)</option>
+                                    <option value="false">NO (Optional)</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="set-school-ver-req">School Student Verification Required</label>
+                                <select id="set-school-ver-req">
+                                    <option value="true">YES (Admin verification required)</option>
+                                    <option value="false">NO (Auto-verify on valid submission)</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="set-teacher-mode">Teacher / Adult Pricing Rule</label>
+                                <select id="set-teacher-mode">
+                                    <option value="normal">Follow Normal Visitor Quota &amp; ₹10 Rule</option>
+                                    <option value="exempt_free">School-Group Teacher Exemption (FREE ₹0)</option>
+                                    <option value="custom_rate">Custom Fixed Rate per Teacher/Adult</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="set-teacher-custom">Custom Teacher/Adult Price (₹, if Custom Rate)</label>
+                                <input type="number" id="set-teacher-custom" min="0">
+                            </div>
+                            <div class="field">
+                                <label for="set-group-approval">School-Group Approval Policy</label>
+                                <select id="set-group-approval">
+                                    <option value="auto_within_capacity">Auto-Approve Within Physical Capacity</option>
+                                    <option value="admin_approval_required">Require Admin Approval for All School Groups</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="set-extra-cap-allow">Special Capacity Approval for School Groups</label>
+                                <select id="set-extra-cap-allow">
+                                    <option value="false">Disabled (Strictly Enforce Daily Physical Capacity)</option>
+                                    <option value="true">Enabled (Allow Admin to Grant Additional Capacity)</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="set-extra-cap-limit">Max Additional Capacity for School Groups</label>
+                                <input type="number" id="set-extra-cap-limit" min="0">
+                            </div>
+                            <div class="field">
+                                <label for="set-csv-upload">Allow Coordinator CSV/Excel Upload</label>
+                                <select id="set-csv-upload">
+                                    <option value="true">YES (Approved)</option>
+                                    <option value="false">NO (Individual entry only)</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="set-retention-days">Student ID Data Retention (Days)</label>
+                                <input type="number" id="set-retention-days" min="1">
+                            </div>
+                            <div class="field full" style="margin-top: 0.5rem;">
+                                <button type="submit" class="btn btn-primary" style="width: fit-content;">Save All Settings</button>
+                                <span id="settings-save-msg" class="helper-text" style="margin-left: 0.6rem;"></span>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <h2 class="card-title">Change Admin &amp; Gate Staff Login Credentials</h2>
+                        <p class="card-desc">Update the Administrator or Entry Gate Staff username and password locally, or configure <code>ADMIN_USERNAME</code> / <code>ADMIN_PASSWORD</code> environment variables in Vercel.</p>
+                        <form id="admin-credentials-form" class="form-grid">
+                            <div class="field">
+                                <label for="cred-role">Account Role</label>
+                                <select id="cred-role">
+                                    <option value="admin">Administrator (admin)</option>
+                                    <option value="staff">Entry Gate Staff (staff)</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="cred-username">New Username</label>
+                                <input type="text" id="cred-username" placeholder="Leave blank to keep current username">
+                            </div>
+                            <div class="field">
+                                <label for="cred-password">New Password (min 6 chars)</label>
+                                <input type="password" id="cred-password" placeholder="Enter new password" required minlength="6">
+                            </div>
+                            <div class="field">
+                                <label for="cred-confirm">Confirm New Password</label>
+                                <input type="password" id="cred-confirm" placeholder="Re-enter new password" required minlength="6">
+                            </div>
+                            <div class="field full">
+                                <button type="submit" class="btn btn-primary" style="width: fit-content;">Update Login Credentials</button>
+                                <span id="cred-save-msg" class="helper-text" style="margin-left: 0.6rem;"></span>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div id="atab-privacy" class="admin-tab-panel hidden">
+                    <div class="card">
+                        <h2 class="card-title">Student ID Privacy, Retention &amp; Audit Log</h2>
+                        <p class="card-desc">Minimize stored student ID data, restrict access to authorized administrators, and purge expired student ID references after the configured retention window.</p>
+                        <div style="display: flex; gap: 0.75rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap;">
+                            <button type="button" class="btn btn-warn" id="btn-purge-expired">Purge Student IDs Older Than Retention Policy</button>
+                            <span id="purge-result-msg" class="helper-text"></span>
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>Actor</th>
+                                        <th>Action</th>
+                                        <th>Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-audit-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer no-print">
+        <div class="footer-inner">
+            <div class="footer-logos">
+                <img src="/assets/hal-logo.png" alt="HAL Logo" style="height: 26px; width: auto;">
+                <span class="logo-sep" aria-hidden="true"></span>
+                <img src="/assets/iisc-crest.jpg" alt="IISc Crest" style="height: 30px; width: 30px;">
+            </div>
+            <div>
+                <strong id="footer-campus-name">HAL IISc Challakere Campus</strong><br>
+                <span>Kudapura Village, Challakere Taluk, Chitradurga District, Karnataka – 577536</span>
+            </div>
+            <div class="footer-meta-right">
+                <span>Visitor Booking, School Free-Entry &amp; Gate Verification System</span><br>
+                <span style="opacity: 0.75;">Student ID data minimized &amp; auto-purged per campus retention policy</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/js/qrcode.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>

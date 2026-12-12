@@ -1,0 +1,12 @@
+{
+  "name": "hal-iisc-challakere-visitor-booking",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HAL IISc Challakere Campus Visitor Booking, Physical Capacity & Verified School Free-Entry System",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "check": "node --check api/index.js && node --check public/js/app.js && node --check public/js/qrcode.js"
+  }
+}

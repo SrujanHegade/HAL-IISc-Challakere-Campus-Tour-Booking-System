@@ -1,0 +1,39 @@
+{
+    "settings":  {
+                     "campusName":  "HAL IISc Challakere Campus",
+                     "generalFreeQuotaPerDay":  100,
+                     "generalPriceAfterQuota":  10,
+                     "schoolStudentPrice":  0,
+                     "schoolIdRequired":  true,
+                     "schoolStudentVerificationRequired":  true,
+                     "maxPhysicalCapacityPerDay":  300,
+                     "maxSchoolGroupSize":  60,
+                     "teacherPricingMode":  "normal",
+                     "teacherCustomPrice":  10,
+                     "schoolGroupApprovalMode":  "auto_within_capacity",
+                     "allowSchoolGroupExtraCapacity":  false,
+                     "schoolGroupExtraCapacityLimit":  50,
+                     "allowGroupCsvUpload":  true,
+                     "studentIdRetentionDays":  30,
+                     "currencySymbol":  "₹"
+                 },
+    "bookings":  [
+
+                 ],
+    "auditLogs":  [
+                      {
+                          "timestamp":  "2026-12-09T12:28:31.6141609+05:30",
+                          "actor":  "admin",
+                          "action":  "CREDENTIALS_UPDATED",
+                          "details":  "Updated login credentials for role \u0027admin\u0027 (username: Srujan)."
+                      }
+                  ],
+    "users":  [
+                  {
+                      "role":  "admin",
+                      "username":  "Srujan",
+                      "passwordHash":  "491b1163044bb4cd93b055c2bcc3e26be039ff61c50e44817bfad7058ac52f5f",
+                      "name":  "Campus Administrator"
+                  }
+              ]
+}
